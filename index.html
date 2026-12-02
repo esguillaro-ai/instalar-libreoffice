@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instalá LibreOffice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: amable, de taller de informática; frases cortas para 8-14 años.
+   IDEA: una compu de mentira donde se instala un programa de verdad, paso a paso.
+   PICTURE: el monitor con Windows simulado ocupa la mitad del primer pantallazo.
+   COLOUR and TYPE: azul cielo dominante, amarillo sol de acento, coral para errores; Baloo 2 + Nunito.
+   LAYOUT: título breve, monitor a la izquierda y cuaderno guía a la derecha; se apilan en pantallas chicas. */
+:root{color-scheme:light dark;--bg:light-dark(#eaf3ff,#0d1a33);--ink:light-dark(#0f1f3d,#e8f0ff);--card:light-dark(#fff,#16274a);--line:light-dark(#cfe0fb,#2a4170);--blue:#2f6fe4;--sun:#ffc93c;--coral:#ff5f57;--ok:#1f9d6b;--muted:light-dark(#4b5d80,#a9bbe0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+header{background:var(--blue);color:#fff;padding:22px max(5vw,16px) 26px}
+header h1{font-size:clamp(30px,4.6vw,46px)}
+header p{margin:6px 0 0;max-width:62ch;opacity:.95}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding:0;list-style:none}
+.steps li{background:rgba(255,255,255,.16);border-radius:99px;padding:4px 14px;font-weight:800;font-size:15px}
+.steps li.on{background:var(--sun);color:#0f1f3d}.steps li.done{background:#fff;color:var(--blue)}
+main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;padding:24px max(5vw,16px) 40px;max-width:1320px;margin:auto;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+/* monitor */
+.monitor{background:#1b1f2a;border-radius:18px;padding:12px 12px 0;box-shadow:0 18px 40px rgba(15,31,61,.28)}
+.screen{position:relative;aspect-ratio:16/10;border-radius:8px;overflow:hidden;background:linear-gradient(160deg,#5aa0ff,#2f6fe4 55%,#1c3f9a);font:13px/1.4 "Segoe UI",system-ui,sans-serif;color:#111;user-select:none}
+@media(max-width:600px){.screen{aspect-ratio:3/4}}
+.stand{height:34px;width:30%;margin:0 auto;background:linear-gradient(#2a3040,#151a24);clip-path:polygon(20% 0,80% 0,100% 100%,0 100%)}
+.task{position:absolute;left:0;right:0;bottom:0;height:40px;background:rgba(240,244,250,.88);backdrop-filter:blur(8px);display:flex;justify-content:center;align-items:center;gap:6px}
+.task i{width:26px;height:26px;border-radius:6px;display:block}
+.clock{position:absolute;right:10px;font-size:11px;text-align:right}
+.icon{position:absolute;width:84px;text-align:center;color:#fff;text-shadow:0 1px 3px #0008;cursor:pointer;padding:6px;border-radius:6px;background:none;border:0;font:inherit}
+.icon:hover,.icon:focus-visible{background:rgba(255,255,255,.2);outline:none}
+.icon b{display:block;width:44px;height:44px;margin:0 auto 4px;border-radius:10px}
+.win{position:absolute;background:#fff;border-radius:8px;box-shadow:0 10px 30px #0006;display:flex;flex-direction:column;overflow:hidden}
+.full{inset:8px 8px 48px}
+.bar{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#eef1f6;border-bottom:1px solid #d9dee8;font-size:12px}
+.bar .x{margin-left:auto;letter-spacing:10px;color:#555}
+.url{flex:1;background:#fff;border:1px solid #cfd6e2;border-radius:99px;padding:4px 12px;color:#333;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.page{flex:1;overflow:auto;padding:14px 18px}
+.res{display:block;width:100%;text-align:left;border:0;background:none;padding:8px;border-radius:6px;cursor:pointer;font:inherit;margin-bottom:6px}
+.res:hover,.res:focus-visible{background:#f0f5ff;outline:none}
+.res small{color:#1a7f37;display:block}.res strong{color:#1a3fbf;font-size:15px;display:block}
+.ad{font-size:10px;font-weight:700;border:1px solid #333;border-radius:3px;padding:0 4px;margin-right:6px}
+.btn{font:inherit;border-radius:6px;padding:7px 16px;border:1px solid #b9c2d1;background:#f6f7f9;cursor:pointer;min-height:34px}
+.btn.pri{background:#0f6cbd;color:#fff;border-color:#0f6cbd}
+.btn:focus-visible,.res:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.btn:disabled{opacity:.45;cursor:default}
+.big{font-size:16px;padding:12px 22px;background:#18a303;border-color:#18a303;color:#fff;font-weight:700}
+.dl{position:absolute;right:16px;top:44px;width:260px;background:#fff;border-radius:8px;box-shadow:0 8px 24px #0005;padding:12px;z-index:3}
+.prog{height:8px;background:#e1e6ef;border-radius:9px;overflow:hidden;margin:6px 0}
+.prog span{display:block;height:100%;background:#0f6cbd;width:0;transition:width .3s}
+.wiz{width:min(520px,94%);left:50%;top:44%;transform:translate(-50%,-50%)}
+.wiz .side{display:flex;flex:1}
+.wiz .art{width:30%;background:linear-gradient(#18a303,#0d6b02);flex:none}
+.wiz .body{padding:16px;flex:1}
+.wiz h3{font:700 16px "Segoe UI",system-ui;margin-bottom:8px}
+.foot{display:flex;justify-content:flex-end;gap:8px;padding:10px;background:#f3f4f6;border-top:1px solid #e1e4ea;flex-wrap:wrap}
+label.opt{display:flex;gap:8px;align-items:flex-start;margin:8px 0;cursor:pointer}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:5;display:grid;place-items:center}
+.uac{width:min(400px,92%);background:#fff;border-radius:8px;overflow:hidden}
+.uac .top{background:#0f6cbd;color:#fff;padding:12px 16px;font-size:14px}
+.uac .mid{padding:14px 16px}
+.app{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.app div{border-radius:8px;padding:12px 8px;color:#fff;font-weight:700;text-align:center}
+.hint{animation:pulse 1s ease-in-out infinite;outline:3px solid var(--sun)!important;outline-offset:3px}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(255,201,60,.5)}}
+@media(prefers-reduced-motion:reduce){.hint{animation:none}.prog span{transition:none}}
+.startb{width:30px;height:30px;border:0;border-radius:6px;background:none;display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:6px;cursor:pointer}.startb:hover{background:#dde6f5}.startb i{width:auto!important;height:auto!important;border-radius:1px!important;background:#0f6cbd}
+.smenu{position:absolute;left:50%;bottom:48px;transform:translateX(-50%);width:min(420px,92%);background:rgba(246,248,252,.97);border-radius:10px;box-shadow:0 10px 30px #0006;padding:14px;z-index:4}
+.smenu input{width:100%;font:16px "Segoe UI",system-ui;padding:8px 12px;border-radius:99px;border:2px solid #0f6cbd}
+.found{display:flex;gap:10px;align-items:center;background:#e4ecfa;border-radius:8px;padding:10px;margin-top:10px}
+/* guía */
+.guide{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:20px}
+.guide .n{font-weight:800;color:var(--blue);font-size:15px}
+.guide h2{font-size:30px;margin:4px 0 10px}
+.why{background:light-dark(#fff6d6,#3a3214);border-radius:10px;padding:10px 14px;margin:14px 0;font-size:16px}
+.fb{border-radius:10px;padding:10px 14px;margin-top:12px;font-weight:700;display:none}
+.fb.bad{display:block;background:light-dark(#ffe3e1,#4a1d1b);color:light-dark(#a3170f,#ffb4ae)}
+.fb.good{display:block;background:light-dark(#dcf5e9,#123b2b);color:light-dark(#0e6b45,#9fe8c6)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.tools button,.quiz button{font:800 16px Nunito,sans-serif;min-height:44px;padding:8px 18px;border-radius:12px;border:2px solid var(--blue);background:none;color:var(--ink);cursor:pointer}
+.tools button.main{background:var(--blue);color:#fff}
+.tools button:focus-visible,.quiz button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.quiz p{font-weight:800;margin:14px 0 6px}
+.quiz .ops{display:flex;flex-direction:column;gap:6px}
+.quiz button{text-align:left;font-weight:700;border-color:var(--line)}
+.quiz button.r{border-color:var(--ok);background:light-dark(#dcf5e9,#123b2b)}
+.quiz button.w{border-color:var(--coral);background:light-dark(#ffe3e1,#4a1d1b)}
+.note{font-size:13px;color:var(--muted);margin-top:16px}
+.recap{padding-left:20px;margin:8px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Misión: instalar LibreOffice en la compu</h1>
+  <p>Una simulación para practicar sin miedo. Vas a hacer los mismos pasos que en una computadora de verdad con Windows: revisar si ya lo tenés, buscar el sitio oficial, descargar, instalar y abrir el programa.</p>
+  <ol class="steps" id="steps"><li>1 · Revisar</li><li>2 · Buscar</li><li>3 · Descargar</li><li>4 · Instalar</li><li>5 · Abrir</li></ol>
+</header>
+<main>
+  <div>
+    <div class="monitor"><div class="screen" id="scr" aria-live="polite"></div></div>
+    <div class="stand"></div>
+  </div>
+  <aside class="guide" id="guide"></aside>
+</main>
+<script>
+{
+const scr=document.getElementById('scr'),guide=document.getElementById('guide'),stepsEl=document.getElementById('steps');
+let st=0,pct=0,timer=null,tries=0;
+const VER='26.8.3';
+const taskbar=`<div class="task"><button id="start" class="startb" aria-label="Inicio"><i></i><i></i><i></i><i></i></button><i style="background:#f4b400"></i><i style="background:#e8eef9;border:2px solid #2f6fe4"></i><div class="clock">10:46<br>02/12/2026</div></div>`;
+const browserBar=(url)=>`<div class="bar"><span>‹ ›</span><div class="url">${url}</div><span class="x">— ▢ ✕</span></div>`;
+const desk=()=>`<button class="icon" style="left:14px;top:14px" data-no><b style="background:radial-gradient(circle at 35% 35%,#ffd75e,#2f6fe4 60%)"></b>Navegador</button><button class="icon" style="left:14px;top:100px" data-no><b style="background:#e8eef9"></b>Papelera</button>`;
+const S=[
+ {ph:0,t:'¿Ya lo tenés?',d:'Antes de instalar, fijate si el programa <b>ya está</b> en la compu. Hacé clic en el botón <b>Inicio</b> (el de los cuatro cuadraditos azules en la barra de abajo).',w:'Si ya está instalado, no hace falta instalarlo otra vez: ¡te ahorrás tiempo y espacio! También podés apretar la <b>tecla Windows</b> del teclado.',tg:'#start',
+  v:()=>desk()+taskbar},
+ {ph:0,t:'Buscalo por su nombre',d:'Se abrió el menú Inicio. Escribí <b>libreoffice</b> en el cuadro de búsqueda y mirá qué aparece.',w:'Si el programa está instalado, aparece arriba como <b>Mejor coincidencia</b>. Si solo aparece “Buscar en la web”, quiere decir que <b>no lo tenés</b>.',tg:'#q',
+  v:()=>desk()+`<div class="smenu"><input id="q" placeholder="Escribe aquí para buscar" autocomplete="off" aria-label="Buscar"><div id="sr" style="margin-top:10px;color:#555">Aplicaciones ancladas…</div></div>`+taskbar},
+ {ph:1,t:'Abrí el navegador',d:'Como no lo tenés, hay que conseguirlo en internet. Hacé clic en el ícono <b>Navegador</b> del escritorio.',w:'En una compu real a veces hay que hacer <b>doble clic</b> en los íconos del escritorio.',tg:'#nav',
+  v:()=>`<button class="icon" id="nav" style="left:14px;top:14px"><b style="background:radial-gradient(circle at 35% 35%,#ffd75e,#2f6fe4 60%)"></b>Navegador</button><button class="icon" style="left:14px;top:100px" data-no><b style="background:#e8eef9"></b>Papelera</button>${taskbar}`},
+ {ph:1,t:'Elegí el sitio correcto',d:'Buscaste “descargar LibreOffice”. Aparecieron varios resultados. ¿Cuál es el <b>sitio oficial</b>, el de quienes crean el programa?',w:'Los programas se descargan solo de su sitio oficial. Las páginas con palabras como “crack”, “full” o muchos signos de exclamación suelen traer virus o publicidad engañosa.',tg:'#ok',
+  v:()=>`<div class="win full">${browserBar('buscador.com/?q=descargar+libreoffice')}<div class="page">
+  <button class="res" data-bad="Eso es un anuncio pagado. Los anuncios pueden parecerse al programa, pero llevan a otra cosa. ¡Probá de nuevo!"><small><span class="ad">Anuncio</span>superoffice-gratis.biz</small><strong>DESCARGAR AHORA ⬇ Office gratis en 1 clic</strong>Instalá ya, rápido y sin registro.</button>
+  <button class="res" id="ok"><small>https://es.libreoffice.org › descarga</small><strong>Descarga LibreOffice | LibreOffice en español</strong>LibreOffice es una suite ofimática libre y gratuita de The Document Foundation.</button>
+  <button class="res" data-bad="¡Cuidado! “Crack” y “full” son señales de páginas truchas que pueden meter virus en la compu. Buscá el sitio oficial."><small>descargas-full-gratis.net › libreoffice-crack</small><strong>LibreOffice 2026 FULL + CRACK!!! 100% sin virus!!!</strong>Descarga directa por mega, sin anuncios!!!</button>
+  </div></div>${taskbar}`},
+ {ph:2,t:'Descargá el instalador',d:'Llegaste a <b>es.libreoffice.org</b>. El sitio detectó que tu compu tiene Windows de 64 bits. Hacé clic en el botón verde <b>Descargar</b>.',w:'El archivo que bajás se llama <b>instalador</b>. Todavía no es el programa: es el “paquete” que lo coloca en la compu.',tg:'#dlb',
+  v:()=>`<div class="win full">${browserBar('https://es.libreoffice.org/descarga/descargar/')}<div class="page"><h3 style="font:700 20px 'Segoe UI'">Descargar LibreOffice</h3><p>Sistema operativo: <b>Windows x86_64</b> (Windows 10 o 11)</p><p>Versión ${VER} · 350 MB aprox.</p><button class="btn big" id="dlb">Descargar</button><p style="margin-top:14px;color:#555">Guía de instalación · Notas de la versión · Ayuda en línea</p></div></div>${taskbar}`},
+ {ph:2,t:'Esperá la descarga',d:'El archivo se está bajando. Mirá la barra azul. Cuando llegue a 100&nbsp;%, hacé clic en <b>Abrir archivo</b>.',w:'Mientras tanto la página te agradece y ofrece donar. LibreOffice es gratis; las donaciones son voluntarias y las decide un adulto. No hace falta pagar nada.',tg:'#open',
+  v:()=>`<div class="win full">${browserBar('https://es.libreoffice.org/donar/')}<div class="page"><h3 style="font:700 20px 'Segoe UI'">¡Gracias por descargar LibreOffice!</h3><p>LibreOffice es gratuito. Si querés, podés apoyar el proyecto.</p><button class="btn" data-bad="No hace falta donar para usar el programa. Eso lo decide un adulto. Esperá a que termine la descarga.">Donar</button></div></div>
+  <div class="dl"><b>Descargas</b><div style="margin-top:6px">LibreOffice_${VER}_Win_x86-64.msi</div><div class="prog"><span id="pb" style="width:${pct}%"></span></div><div id="pt" style="font-size:12px;color:#555">${Math.round(pct*3.5)} MB de 350 MB</div><button class="btn pri" id="open" style="margin-top:8px" ${pct<100?'disabled':''}>Abrir archivo</button></div>${taskbar}`},
+ {ph:3,t:'Empieza el asistente',d:'Se abrió el <b>asistente de instalación</b>. Es una ventanita que te guía. Leé lo que dice y hacé clic en <b>Siguiente</b>.',w:'Siempre conviene leer cada ventana antes de hacer clic. Así sabés qué le estás diciendo a la compu que haga.',tg:'#next',
+  v:()=>wiz('Bienvenido al Asistente de instalación de LibreOffice '+VER,'<p>El Asistente de instalación instalará LibreOffice '+VER+' en el equipo. Para continuar, haga clic en Siguiente.</p>',`<button class="btn" disabled>&lt; Atrás</button><button class="btn pri" id="next">Siguiente &gt;</button><button class="btn" data-bad="Si cancelás, la instalación se detiene. ¡Seguí adelante con Siguiente!">Cancelar</button>`)},
+ {ph:3,t:'Elegí el tipo de instalación',d:'Hay dos opciones. Marcá <b>Típica</b> y después hacé clic en <b>Siguiente</b>.',w:'“Típica” instala lo que casi todos necesitan. “Personalizada” es para quien sabe exactamente qué partes quiere. Cuando dudes, la opción recomendada suele ser la mejor.',tg:'#typ',
+  v:()=>wiz('Tipo de instalación','<label class="opt"><input type="radio" name="ty" id="typ"><span><b>Típica</b><br>Se instalarán las funciones principales. Recomendada para la mayoría.</span></label><label class="opt"><input type="radio" name="ty" id="cus"><span><b>Personalizada</b><br>Elegir qué funciones instalar y dónde. Para usuarios avanzados.</span></label>',`<button class="btn">&lt; Atrás</button><button class="btn pri" id="next">Siguiente &gt;</button><button class="btn" data-bad="Si cancelás, se detiene todo. Elegí Típica y seguí.">Cancelar</button>`)},
+ {ph:3,t:'Listo para instalar',d:'Dejá marcada la casilla del <b>acceso directo en el escritorio</b>, así encontrás el programa fácil. Después hacé clic en <b>Instalar</b>.',w:'La otra casilla haría que LibreOffice arranque solo cada vez que prendés la compu. Eso la vuelve más lenta, por eso la dejamos sin marcar.',tg:'#inst',
+  v:()=>wiz('Listo para instalar el programa','<p>Haga clic en Instalar para comenzar la instalación.</p><label class="opt"><input type="checkbox" id="sc" checked><span>Crear un acceso directo de inicio en el escritorio</span></label><label class="opt"><input type="checkbox" id="boot"><span>Cargar LibreOffice durante el inicio del sistema</span></label>',`<button class="btn">&lt; Atrás</button><button class="btn pri" id="inst">Instalar</button><button class="btn" data-bad="¡Ya casi estás! Hacé clic en Instalar.">Cancelar</button>`)},
+ {ph:3,t:'Windows pide permiso',d:'Windows pregunta si dejás que este programa haga cambios en la compu. Fijate que el editor sea <b>The Document Foundation</b> (los creadores de LibreOffice). Con un adulto al lado, hacé clic en <b>Sí</b>.',w:'Este aviso se llama <b>Control de cuentas de usuario</b>. Aparece para protegerte. En la escuela o en casa, antes de decir “Sí” preguntá a tu docente o a un adulto. Si el editor es “desconocido”, ¡mejor decir No!',tg:'#yes',
+  v:()=>wiz('Listo para instalar el programa','<p>Haga clic en Instalar para comenzar la instalación.</p>','<button class="btn pri" disabled>Instalar</button>')+`<div class="dim"><div class="uac"><div class="top">Control de cuentas de usuario<br><b style="font-size:17px">¿Quieres permitir que esta aplicación haga cambios en el dispositivo?</b></div><div class="mid"><b>LibreOffice ${VER}</b><br>Editor comprobado: The Document Foundation<br>Origen del archivo: Unidad de disco duro en este equipo</div><div class="foot"><button class="btn pri" id="yes">Sí</button><button class="btn" id="no">No</button></div></div></div>`},
+ {ph:3,t:'Instalando…',d:'Ahora la compu copia los archivos del programa. Puede tardar unos minutos. No apagues la compu ni cierres la ventana.',w:'En una compu real esto puede demorar entre 2 y 10 minutos. Buen momento para estirarse.',tg:null,
+  v:()=>wiz('Instalando LibreOffice '+VER,`<p>Espere mientras el Asistente instala LibreOffice. Esto puede tardar varios minutos.</p><p id="msg" style="color:#555">Copiando archivos nuevos…</p><div class="prog"><span id="pb" style="width:${pct}%"></span></div>`,`<button class="btn" disabled>Siguiente &gt;</button>`)},
+ {ph:3,t:'¡Instalación completa!',d:'El asistente terminó. Hacé clic en <b>Finalizar</b> para cerrarlo.',w:'Si alguna vez algo falla, la ventana muestra un mensaje de error. Copialo o sacale una foto y mostráselo a tu docente.',tg:'#fin',
+  v:()=>wiz('Se completó el Asistente de instalación','<p>El Asistente instaló correctamente LibreOffice '+VER+'. Haga clic en Finalizar para salir del asistente.</p>',`<button class="btn pri" id="fin">Finalizar</button>`)},
+ {ph:4,t:'Abrí LibreOffice',d:'En el escritorio apareció un ícono nuevo: <b>LibreOffice</b>. Hacé clic en él para abrir el programa.',w:'También podés encontrarlo en el menú Inicio: escribí “LibreOffice” en la búsqueda.',tg:'#lo',
+  v:()=>`<button class="icon" style="left:14px;top:14px" data-no><b style="background:radial-gradient(circle at 35% 35%,#ffd75e,#2f6fe4 60%)"></b>Navegador</button><button class="icon" style="left:14px;top:100px" data-no><b style="background:#e8eef9"></b>Papelera</button><button class="icon" id="lo" style="left:14px;top:186px"><b style="background:linear-gradient(135deg,#fff 40%,#18a303 40%)"></b>LibreOffice ${VER}</button>${taskbar}`},
+ {ph:5,t:'¡Misión cumplida!',d:'Revisaste si lo tenías e instalaste LibreOffice. Desde este <b>Centro de inicio</b> podés crear textos, planillas y presentaciones.',w:null,tg:null,
+  v:()=>`<div class="win full"><div class="bar"><b>Centro de inicio de LibreOffice</b><span class="x">— ▢ ✕</span></div><div class="page"><b>Crear:</b><div class="app"><div style="background:#2a6fdb">Writer<br><small>Textos</small></div><div style="background:#18a303">Calc<br><small>Planillas</small></div><div style="background:#d0120d">Impress<br><small>Presentaciones</small></div><div style="background:#e8a202">Draw<br><small>Dibujos</small></div><div style="background:#8e03a3">Base<br><small>Bases de datos</small></div><div style="background:#666">Math<br><small>Fórmulas</small></div></div></div></div>${taskbar}`}
+];
+function wiz(h,b,f){return `<div class="win wiz"><div class="bar">Instalación de LibreOffice ${VER}<span class="x">✕</span></div><div class="side"><div class="art"></div><div class="body"><h3>${h}</h3>${b}</div></div><div class="foot">${f}</div></div>${taskbar}`}
+const quiz=[
+ {q:'¿De dónde conviene descargar un programa?',o:['De la primera página que aparece','Del sitio oficial de quienes lo crean','De un anuncio que dice “gratis ya”'],a:1},
+ {q:'¿Qué hacés si Windows pide permiso para hacer cambios?',o:['Digo Sí siempre, sin leer','Leo quién es el editor y consulto a un adulto','Apago la compu'],a:1},
+ {q:'¿Qué tipo de instalación conviene si tenés dudas?',o:['Típica (recomendada)','Personalizada','Cualquiera, da igual'],a:0}
+];
+function render(){
+  const s=S[st];
+  scr.innerHTML=s.v();
+  stepsEl.querySelectorAll('li').forEach((li,i)=>li.className=i<s.ph?'done':i===s.ph?'on':'');
+  if(st===S.length-1)stepsEl.querySelectorAll('li').forEach(li=>li.className='done');
+  if(s.w===null){finalGuide();return}
+  guide.innerHTML=`<div class="n">Paso ${st+1} de ${S.length-1}</div><h2>${s.t}</h2><p>${s.d}</p><div class="why"><b>¿Por qué?</b> ${s.w}</div><div class="fb" id="fb"></div><div class="tools">${s.tg?'<button id="hintb">Necesito una pista</button>':''}<button id="restart">Empezar de nuevo</button></div>`;
+  bind();
+  if(st===5&&pct<100)download();
+  if(st===10)installing();
+}
+function tools(){const t=guide.querySelector('.tools');if(t.querySelector('#seg'))return;t.insertAdjacentHTML('afterbegin','<button class="main" id="seg">Seguir</button><button id="ya">¿Y si ya lo tuviera?</button>');document.getElementById('seg').onclick=()=>go(2);document.getElementById('ya').onclick=()=>{document.getElementById('sr').innerHTML='<b>Mejor coincidencia</b><div class="found"><b style="width:32px;height:32px;border-radius:6px;background:linear-gradient(135deg,#fff 40%,#18a303 40%);border:1px solid #ccc"></b><span><b>LibreOffice</b><br>Aplicación</span></div>';say('Si aparece así, <b>ya lo tenés</b>: hacé clic y usalo, ¡no instales nada! En esta compu no está, así que seguí con <b>Seguir</b>.',true)}}
+function say(msg,good){const f=document.getElementById('fb');if(!f)return;f.className='fb '+(good?'good':'bad');f.innerHTML=msg}
+function go(n){clearInterval(timer);tries=0;st=n;if(n===5||n===10)pct=0;render()}
+function bind(){
+  const $=id=>document.getElementById(id);
+  scr.querySelectorAll('[data-bad]').forEach(b=>b.onclick=()=>{tries++;say(b.dataset.bad)});
+  scr.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>say('Ese no es el ícono que buscamos. Leé la consigna otra vez.'));
+  const h=$('hintb');if(h)h.onclick=()=>{const t=scr.querySelector(S[st].tg);if(t){t.classList.add('hint');t.focus()}};
+  $('restart').onclick=()=>{pct=0;go(0)};
+  if(st===0)$('start').onclick=()=>go(1);
+  if(st===1){const q=$('q'),sr=$('sr');q.focus();q.oninput=()=>{const v=q.value.trim().toLowerCase();if(v.length<3){sr.textContent='Aplicaciones ancladas…';return}
+    if('libreoffice'.startsWith(v)||v.startsWith('libre')){sr.innerHTML=`<b>Mejor coincidencia</b><div class="found" style="background:#fff">No se encontraron aplicaciones</div><div class="found">Buscar en la web: “${v.replace(/[<>&"']/g,'')}”</div>`;say('No apareció ninguna aplicación: <b>LibreOffice no está instalado</b>. Hay que instalarlo. Hacé clic en <b>Seguir</b>.',true);tools()}else sr.textContent='Seguí escribiendo… ¿escribiste bien “libreoffice”?'}}
+  if(st===2)$('nav').onclick=()=>go(3);
+  if(st===3)$('ok').onclick=()=>go(4);
+  if(st===4)$('dlb').onclick=()=>go(5);
+  if(st===5)$('open').onclick=()=>go(6);
+  if(st===6)$('next').onclick=()=>go(7);
+  if(st===7){$('next').onclick=()=>{if($('typ').checked)go(8);else if($('cus').checked)say('“Personalizada” es para expertos. Elegí <b>Típica</b>, que es la recomendada.');else say('Primero marcá una opción. ¿Cuál dice “recomendada”?')};
+    scr.querySelector('.foot .btn').onclick=()=>go(6)}
+  if(st===8){$('inst').onclick=()=>{if($('boot').checked){say('Desmarcá “Cargar LibreOffice durante el inicio”: haría que la compu arranque más lenta.');return}if(!$('sc').checked){say('Sin el acceso directo te va a costar encontrar el programa. Volvé a marcarlo.');return}go(9)};
+    scr.querySelector('.foot .btn').onclick=()=>go(7)}
+  if(st===9){$('yes').onclick=()=>go(10);$('no').onclick=()=>say('Elegiste No y la instalación se detendría. Eso está bien si el editor es desconocido; pero acá es The Document Foundation, el oficial. Con permiso de un adulto, elegí Sí.')}
+  if(st===11)$('fin').onclick=()=>go(12);
+  if(st===12)$('lo').onclick=()=>go(13);
+}
+function download(){timer=setInterval(()=>{pct=Math.min(100,pct+4);const pb=document.getElementById('pb');if(!pb){clearInterval(timer);return}pb.style.width=pct+'%';document.getElementById('pt').textContent=Math.round(pct*3.5)+' MB de 350 MB'+(pct>=100?' · Listo':'');if(pct>=100){clearInterval(timer);document.getElementById('open').disabled=false;say('¡Descarga terminada! Ahora abrí el archivo.',true)}},150)}
+function installing(){const msgs=['Copiando archivos nuevos…','Creando accesos directos…','Registrando tipos de archivo…','Actualizando la configuración…'];timer=setInterval(()=>{pct=Math.min(100,pct+3);const pb=document.getElementById('pb'),m=document.getElementById('msg');if(!pb){clearInterval(timer);return}pb.style.width=pct+'%';m.textContent=msgs[Math.min(3,Math.floor(pct/26))];if(pct>=100){clearInterval(timer);setTimeout(()=>go(11),500)}},140)}
+function finalGuide(){
+  guide.innerHTML=`<div class="n">¡Lo lograste!</div><h2>Ya sabés instalar un programa</h2><p>Repasemos los pasos:</p><ol class="recap"><li>Revisar en el menú Inicio si <b>ya lo tenés</b>.</li><li>Buscar el <b>sitio oficial</b>.</li><li><b>Descargar</b> el instalador.</li><li>Seguir el <b>asistente</b> leyendo cada ventana.</li><li>Dar <b>permiso</b> solo si confiás en el editor, con un adulto.</li><li><b>Abrir</b> el programa desde el acceso directo.</li></ol><div class="quiz" id="qz"></div><div id="score" class="fb"></div><div class="tools"><button class="main" id="restart">Practicar otra vez</button></div><p class="note">Esto es una simulación: no se instala nada. El número de versión es de ejemplo. En Mac o Linux los pasos cambian un poco, pero la idea es la misma: sitio oficial, descarga, permiso y abrir.</p>`;
+  let ok=0,done=0;
+  document.getElementById('qz').innerHTML=quiz.map((x,i)=>`<p>${i+1}. ${x.q}</p><div class="ops">${x.o.map((o,j)=>`<button data-q="${i}" data-j="${j}">${o}</button>`).join('')}</div>`).join('');
+  document.querySelectorAll('#qz button').forEach(b=>b.onclick=()=>{const q=+b.dataset.q,j=+b.dataset.j,grp=document.querySelectorAll(`#qz button[data-q="${q}"]`);if(grp[0].disabled)return;grp.forEach(g=>g.disabled=true);grp[quiz[q].a].classList.add('r');if(j===quiz[q].a)ok++;else b.classList.add('w');if(++done===3){const s=document.getElementById('score');s.className='fb good';s.textContent=ok===3?'¡3 de 3! Sos experto/a en instalar programas.':`Acertaste ${ok} de 3. Revisá las respuestas en verde.`}});
+  document.getElementById('restart').onclick=()=>{pct=0;go(0)};
+}
+render();
+}
+</script>
+</body>
+</html>
